@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Moving gradient</title>
+<style>
+  body { margin: 0; background: #2a2a2e; display: grid; place-items: center; min-height: 100vh; }
+  /* The frame these coordinates are written against. Both layers position in its units. */
+  .frame { position: relative; width: 402px; height: 874px; overflow: hidden;
+           background: #f2f2f9; border-radius: 44px; }
+  .frame canvas { position: absolute; display: block; }
+</style>
+
+<div class="frame" id="frame"></div>
+
+<script type="module">
+import { MovingGradient, PRESETS, buildSphere, shadowFilter } from "./moving-gradient.js";
+
+// One mesh, shared: it is 76,614 vertices and identical for every layer.
+const shared = { mesh: buildSphere(112) };
+const frame = document.getElementById("frame");
+
+// ?t=<seconds> pins the clock. The field animates, so two screenshots differ even with every
+// parameter identical — without pinning it, a change and a phase shift look the same.
+const pinned = new URLSearchParams(location.search).get("t");
+
+for (const preset of [PRESETS.background, PRESETS.front]) {
+  const canvas = document.createElement("canvas");
+  frame.append(canvas);
+  const layer = new MovingGradient(canvas, preset, shared);
+  // The canvas is the circle plus its blur padding, so it is placed back by the same amount.
+  const pad = layer.padding;
+  canvas.style.left = (preset.x - pad) + "px";
+  canvas.style.top = (preset.y - pad) + "px";
+  canvas.style.width = canvas.style.height = (preset.size + pad * 2) + "px";
+  canvas.style.opacity = preset.opacity;
+  canvas.style.filter = shadowFilter(preset.shadow);
+  if (pinned !== null) layer.render(parseFloat(pinned)); else layer.start();
+}
+</script>

@@ -1,0 +1,9 @@
+# SwiftPM / Xcode build output — all regenerable.
+.build/
+.build-xc/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+
+.DS_Store
