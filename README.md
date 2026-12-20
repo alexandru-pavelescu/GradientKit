@@ -31,7 +31,7 @@ that cost real time to get wrong. Read them before changing anything.
 ## Using it
 
 ```swift
-.package(url: "https://github.com/<owner>/GradientKit", from: "0.1.0")
+.package(url: "https://github.com/alexandru-pavelescu/GradientKit", from: "0.1.0")
 ```
 
 ```swift
@@ -57,11 +57,17 @@ error and is not one.
 
 ## Status
 
-- The Swift typechecks clean against the iOS SDK.
-- **Not yet built end to end** — blocked on the Metal toolchain above.
-- The conversational flow (`SplashView` + `OnboardingConversation` in Playdit) has **not**
-  moved yet. Only ~3% of its 668 lines touch app-specific symbols, so it extracts with the
-  account, store and model calls replaced by injected closures.
+- **Builds end to end** for the iOS simulator, shader included (2026-12-20, Xcode 27.0, Metal
+  toolchain installed): `xcodebuild -scheme GradientKit-Package -destination
+  'generic/platform=iOS Simulator' build`.
+- **The conversational flow has moved**: `Sources/Conversation/` holds the engine
+  (`Conversation`, `Question`, `Motion`) and `ConversationView`, with the host's account, store and
+  model calls injected as actions.
+- **Never run since the move.** `Demo/` is empty — there is no app in this repo that puts the
+  shader or the conversation on a screen, so nothing here has been seen working outside Playdit.
+- **No tag yet**, so the `from: "0.1.0"` line above does not resolve.
+- Still in Playdit and not copied here: the onboarding design files (`build/design/onboarding/`),
+  the two shader reference images and `docs/ONBOARDING.md`.
 - Two things Playdit never closed, inherited here: real-device GPU numbers are still owed,
   and **the colour field does not match Figma** — the hash is reimplemented, so the pattern
   lands differently even though the palette and character are right. Figma's own WGSL is
