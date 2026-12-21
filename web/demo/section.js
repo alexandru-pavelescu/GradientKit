@@ -24,7 +24,7 @@ main { display: flex; align-items: center; justify-content: center; gap: 40px; }
          border-radius: 44px; overflow: hidden; box-shadow: 0 30px 80px rgb(0 0 0 / .28); }
 /* The questions at 18px rather than the design's 22; their heights are measured to match. */
 gradient-conversation { --gk-ask-size: 18px; --gk-ask-line: 23px; }
-aside { width: 230px; display: grid; gap: 10px; }
+aside { width: 290px; display: grid; gap: 10px; }
 flicker-text { font: 600 20px/1.2 ui-monospace, "SF Mono", Menlo, monospace; text-align: start; margin-bottom: 6px; }
 .product { margin: 0 0 8px; opacity: .6; }
 button { font: inherit; color: inherit; border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
@@ -35,7 +35,7 @@ button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 button .state { opacity: .6; }
 .kit { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .kit span { display: block; opacity: .6; }
-a { color: inherit; text-underline-offset: 3px; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 3px; white-space: nowrap; }
 /* Narrow: the panel goes under the phone, and the phone takes the width. */
 @container (max-width: 720px) {
   main { flex-direction: column; gap: 24px; }
@@ -61,7 +61,7 @@ export class GradientKitDemo extends HTMLElement {
           <button type="button" data-do="questionnaire"><span>Questionnaire</span><span class="state"></span></button>
           <button type="button" data-do="appearance"><span>Appearance</span><span class="state"></span></button>
           <button type="button" data-do="restart"><span>Restart, reset</span></button>
-          <p class="kit"><span>Built with GradientKit</span><a href="${REPO}" target="_blank" rel="noopener">${REPO.replace("https://", "")}</a></p>
+          <p class="kit"><span>Build with GradientKit</span><a href="${REPO}" target="_blank" rel="noopener">${REPO.replace("https://", "")}</a></p>
         </aside>
       </main>`;
     this.#view = root.querySelector("gradient-conversation");
