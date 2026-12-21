@@ -1,0 +1,37 @@
+name: GradientKit
+options:
+  bundleIdPrefix: com.pava
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  GradientKit:
+    path: ..
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: QCXGFH872T
+targets:
+  GradientKit:
+    type: application
+    platform: iOS
+    sources: [GradientKit]
+    dependencies:
+      - package: GradientKit
+        product: MovingGradient
+      - package: GradientKit
+        product: Conversation
+    info:
+      path: GradientKit/Info.plist
+      properties:
+        CFBundleDisplayName: GradientKit
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pava.gradientkit
+        GENERATE_INFOPLIST_FILE: NO

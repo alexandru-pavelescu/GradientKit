@@ -109,6 +109,49 @@ public struct Answer: Identifiable, Equatable {
     public init(id: String, text: String) { self.id = id; self.text = text }
 }
 
+// MARK: - What comes before the first question
+
+/// The screen the conversation opens from, and the greeting it morphs into.
+///
+/// **One composition that morphs, not two screens that replace each other** — the front circle the
+/// start screen is built around is the same one the conversation retracts, so the view has to own
+/// both. It still knows nothing about accounts: a button runs whatever the host gives it, and it is
+/// the host that decides when to begin, by setting `isStarted`.
+public struct Opening {
+    public struct Button: Identifiable {
+        public enum Style { case primary, secondary, plain }
+        public var id: String { title }
+        public let title: String
+        public let style: Style
+        public let action: @MainActor () -> Void
+        public init(title: String, style: Style = .primary, action: @escaping @MainActor () -> Void) {
+            self.title = title; self.style = style; self.action = action
+        }
+    }
+
+    /// Shown over the first question, and gone once it is answered.
+    public struct Greeting {
+        public let title: String
+        public let subtitle: String
+        public init(title: String, subtitle: String) { self.title = title; self.subtitle = subtitle }
+    }
+
+    public let title: String
+    public let subtitle: String
+    /// Top to bottom.
+    public let buttons: [Button]
+    public let greeting: Greeting?
+
+    public init(title: String, subtitle: String, buttons: [Button], greeting: Greeting? = nil) {
+        self.title = title; self.subtitle = subtitle; self.buttons = buttons; self.greeting = greeting
+    }
+
+    /// The rising layer before the conversation begins: 484 across and 330 above where it lands.
+    public static var risingRest: Pose { Pose(zoom: 484.0 / 690.0, rise: -330) }
+    /// How long the first question waits for the buttons to clear out of its band.
+    public static var handoverDelay: TimeInterval { 0.26 }
+}
+
 // MARK: - Where the gradient sits
 
 /// One layer's pose: a zoom about the circle's own centre, and a rise.
