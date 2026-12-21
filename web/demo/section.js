@@ -60,7 +60,7 @@ export class GradientKitDemo extends HTMLElement {
           <p class="product"></p>
           <button type="button" data-do="questionnaire"><span>Questionnaire</span><span class="state"></span></button>
           <button type="button" data-do="appearance"><span>Appearance</span><span class="state"></span></button>
-          <button type="button" data-do="restart"><span>Start again</span></button>
+          <button type="button" data-do="restart"><span>Restart, reset</span></button>
           <p class="kit"><span>Built with GradientKit</span><a href="${REPO}" target="_blank" rel="noopener">${REPO.replace("https://", "")}</a></p>
         </aside>
       </main>`;

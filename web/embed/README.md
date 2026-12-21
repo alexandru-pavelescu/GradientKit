@@ -14,7 +14,7 @@ No iframe: one module and one element. The module brings the kit with it.
 ```
 
 - It is a block that fills the width it is given: the phone with a panel beside it (state,
-  questionnaire show/hide, light/dark, start again — which also redraws the words — and the repo link). Under 720px of
+  questionnaire show/hide, light/dark, "Restart, reset" — back to the start screen with a new topic — and the repo link). Under 720px of
   its own width the panel goes below the phone.
 - It takes its text colour from the page and has no background, so it sits on light or dark.
 - **The words are random on every load**: a made-up product name and line, its greeting, three of
