@@ -36,6 +36,8 @@ export const PRODUCTS = [
              card("The words", "Words"), card("The music", "Music", "A riff, a loop, a hum")),
     ],
     chat: "That\u2019s the setup done. So, what are you writing about at the moment?",
+    // Said instead when the questionnaire is skipped: nothing was set up, so nothing is referred to.
+    direct: "Hi. What are you writing about at the moment?",
     replies: [
       "Nice. Do you already have a line for it, or just the feeling?",
       "Got it. Would you rather start from the chorus or the first verse?",
@@ -58,6 +60,8 @@ export const PRODUCTS = [
              card("Connect a watch", "Connected", "Apple Watch, Garmin, Coros"), card("Not now", "Not now")),
     ],
     chat: "You\u2019re set. How did your last run feel?",
+    // Said instead when the questionnaire is skipped: nothing was set up, so nothing is referred to.
+    direct: "Hi. How did your last run feel?",
     replies: [
       "That\u2019s useful. Was it the legs or the breathing that gave out first?",
       "Then we\u2019ll keep the next one easy. How many days can you spare this week?",
@@ -80,6 +84,8 @@ export const PRODUCTS = [
       field("What is the one dish you already make well?", "Your signature"),
     ],
     chat: "Kitchen\u2019s ready. What are you in the mood for tonight?",
+    // Said instead when the questionnaire is skipped: nothing was set up, so nothing is referred to.
+    direct: "Hi. What are you in the mood for tonight?",
     replies: [
       "Good choice. Do you have anything fresh that needs using up?",
       "Then that goes in first. Something on the side, or one pan and done?",
@@ -102,6 +108,8 @@ export const PRODUCTS = [
       field("How many pages feels like a good evening?", "Twenty, fifty\u2026", "No idea"),
     ],
     chat: "Your shelf is ready. What was the last book you could not put down?",
+    // Said instead when the questionnaire is skipped: nothing was set up, so nothing is referred to.
+    direct: "Hi. What was the last book you could not put down?",
     replies: [
       "I can see why. Was it the story or the way it was written?",
       "Then I have a few in mind. Something long to live in, or short and sharp?",
@@ -124,6 +132,8 @@ export const PRODUCTS = [
       field("Is there a plant you have always wanted?", "A monstera, a lemon tree\u2026", "Surprise me"),
     ],
     chat: "All planted. Which one are you most worried about?",
+    // Said instead when the questionnaire is skipped: nothing was set up, so nothing is referred to.
+    direct: "Hi. Which of your plants are you most worried about?",
     replies: [
       "That one is tougher than it looks. Are its leaves drooping or going yellow?",
       "Then it is probably the watering. When did it last get a drink?",
@@ -146,6 +156,8 @@ export const PRODUCTS = [
       field("What is the first thing you want to be able to say?", "A phrase", "Skip"),
     ],
     chat: "Ready when you are. Tell me about your day \u2014 in any language you like.",
+    // Said instead when the questionnaire is skipped: nothing was set up, so nothing is referred to.
+    direct: "Hi. Tell me about your day \u2014 in any language you like.",
     replies: [
       "I followed that. Shall I show you how the first part would sound?",
       "Good. Try saying it back, slowly.",
@@ -211,13 +223,13 @@ export function draw(random = Math.random, except = null) {
     await new Promise(resolve => setTimeout(resolve, 900 + random() * 600));
     return product.replies[Math.min(said++, product.replies.length - 1)];
   };
-  const chat = () => new Chat({ greeting: product.chat, placeholder: "Message", reply });
+  const chat = greeting => new Chat({ greeting, placeholder: "Message", reply });
 
   return {
     product: product.name,
     opening,
-    conversation: new Conversation({ questions, chat: chat() }),
-    chatOnly: new Conversation({ questions: [], chat: chat() }),
+    conversation: new Conversation({ questions, chat: chat(product.chat) }),
+    chatOnly: new Conversation({ questions: [], chat: chat(product.direct) }),
     reset() { said = 0; },
   };
 }

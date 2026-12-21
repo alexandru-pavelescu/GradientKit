@@ -113,7 +113,7 @@ export class GradientKitDemo extends HTMLElement {
     this.#words = draw(seed != null ? seeded(Number(seed) + this.#draws++) : Math.random,
                        this.#words?.product);
     fitHeights(this.#words.conversation.questions);
-    this.#product.textContent = `${this.#words.product} — made-up product, drawn at random`;
+    this.#product.textContent = `Topic: ${this.#words.product} — a made-up product, new on every load and restart`;
     this.#view.opening = this.#words.opening;
     this.#load();
     this.#apply();
