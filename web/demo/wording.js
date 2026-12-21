@@ -173,7 +173,10 @@ export function seeded(seed) {
 /// Returns the `opening`, the `conversation` (three of the product's questions, in a drawn order,
 /// handing over to its chat), the same conversation with the questionnaire left out
 /// (`chatOnly`), and `reset()` to put the scripted agent back on its first line.
-export function draw(random = Math.random) {
+///
+/// `except` is the product showing now: a redraw always lands on a different one, or pressing the
+/// button would sometimes appear to do nothing.
+export function draw(random = Math.random, except = null) {
   const pick = list => list[Math.floor(random() * list.length)];
   const shuffled = list => {
     const copy = [...list];
@@ -184,7 +187,7 @@ export function draw(random = Math.random) {
     return copy;
   };
 
-  const product = pick(PRODUCTS);
+  const product = pick(PRODUCTS.filter(candidate => candidate.name !== except));
   const buttons = pick(BUTTONS);
   const opening = new Opening({
     title: product.name,

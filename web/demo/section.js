@@ -60,7 +60,6 @@ export class GradientKitDemo extends HTMLElement {
           <p class="product"></p>
           <button type="button" data-do="questionnaire"><span>Questionnaire</span><span class="state"></span></button>
           <button type="button" data-do="appearance"><span>Appearance</span><span class="state"></span></button>
-          <button type="button" data-do="reword"><span>New wording</span></button>
           <button type="button" data-do="restart"><span>Start again</span></button>
           <p class="kit"><span>Built with GradientKit</span><a href="${REPO}" target="_blank" rel="noopener">${REPO.replace("https://", "")}</a></p>
         </aside>
@@ -74,7 +73,6 @@ export class GradientKitDemo extends HTMLElement {
       const action = event.target.closest("button[data-do]")?.dataset.do;
       if (action === "questionnaire") this.questionnaire = !this.#questionnaire;
       if (action === "appearance") this.dark = !this.#dark;
-      if (action === "reword") this.reword();
       if (action === "restart") this.restart();
     });
   }
@@ -108,11 +106,12 @@ export class GradientKitDemo extends HTMLElement {
     this.#describe();
   }
 
-  /// Draw new words and go back to the start screen.
+  /// Draw new words. The view is put on the start screen with them.
   reword() {
     const seed = this.getAttribute("seed");
     // A seeded section still changes when asked to: each redraw moves one along from the seed.
-    this.#words = draw(seed != null ? seeded(Number(seed) + this.#draws++) : Math.random);
+    this.#words = draw(seed != null ? seeded(Number(seed) + this.#draws++) : Math.random,
+                       this.#words?.product);
     fitHeights(this.#words.conversation.questions);
     this.#product.textContent = `${this.#words.product} — made-up product, drawn at random`;
     this.#view.opening = this.#words.opening;
@@ -121,10 +120,11 @@ export class GradientKitDemo extends HTMLElement {
     this.#describe();
   }
 
+  /// **Back to the start screen with new words**, wherever the demo has got to — including when
+  /// it has not left the start screen at all, where the redraw is the whole point of the button.
   restart() {
-    this.#words.reset();
     this.#view.restart();
-    this.#describe();
+    this.reword();
   }
 
   #load() {

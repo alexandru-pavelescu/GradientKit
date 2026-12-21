@@ -14,14 +14,14 @@ No iframe: one module and one element. The module brings the kit with it.
 ```
 
 - It is a block that fills the width it is given: the phone with a panel beside it (state,
-  questionnaire show/hide, light/dark, new wording, start again, the repo link). Under 720px of
+  questionnaire show/hide, light/dark, start again — which also redraws the words — and the repo link). Under 720px of
   its own width the panel goes below the phone.
 - It takes its text colour from the page and has no background, so it sits on light or dark.
 - **The words are random on every load**: a made-up product name and line, its greeting, three of
   its questions and the agent's script. `seed="7"` fixes them.
 - `theme="dark"`, `questionnaire="off"` (straight from the start screen into the typed
   conversation), `controls="off"` (the phone alone).
-- From script: `el.dark`, `el.questionnaire`, `el.reword()`, `el.restart()`, and `el.view` is the
+- From script: `el.dark`, `el.questionnaire`, `el.restart()` (new words too), `el.reword()`, and `el.view` is the
   `<gradient-conversation>` inside.
 - The phone is `min(874px, 100dvh − 48px)` tall; give the section room for that.
 

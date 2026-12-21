@@ -1883,9 +1883,11 @@ class ConversationView extends Base {
   get opening() { return this.#opening; }
   set opening(value) {
     this.#opening = value instanceof Opening || value == null ? value : new Opening(value);
+    const was = this.#started;
     this.#started = this.#opening == null;
     this.#buildOpening();
-    this.#sync(false);
+    // Already on the start screen (or on the way back to it): only the words change.
+    this.#sync(was === this.#started);
   }
 
   /// False while the start screen is showing. Setting it morphs one into the other.
@@ -1907,9 +1909,12 @@ class ConversationView extends Base {
 
   get conversation() { return this.#conversation; }
   set conversation(value) {
+    // The first conversation arrives in place; one that replaces another is travelled to, so a
+    // host can swap the words mid-flight without the layers snapping.
+    const replacing = this.#conversation != null;
     this.#conversation = value instanceof Conversation || value == null ? value : new Conversation(value);
     this.#reset();
-    this.#sync(false);
+    this.#sync(replacing);
   }
 
   get step() { return this.#step; }
