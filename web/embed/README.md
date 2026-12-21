@@ -4,6 +4,27 @@ Served by GitHub Pages from this repo's `main` branch; every push updates it wit
 
 Base: `https://alexandru-pavelescu.github.io/GradientKit/web/`
 
+## The demo as a section of your page (recommended for a case study)
+
+No iframe: one module and one element. The module brings the kit with it.
+
+```html
+<script type="module" src="https://alexandru-pavelescu.github.io/GradientKit/web/demo/section.js"></script>
+<gradientkit-demo></gradientkit-demo>
+```
+
+- It is a block that fills the width it is given: the phone with a panel beside it (state,
+  questionnaire show/hide, light/dark, new wording, start again, the repo link). Under 720px of
+  its own width the panel goes below the phone.
+- It takes its text colour from the page and has no background, so it sits on light or dark.
+- **The words are random on every load**: a made-up product name and line, its greeting, three of
+  its questions and the agent's script. `seed="7"` fixes them.
+- `theme="dark"`, `questionnaire="off"` (straight from the start screen into the typed
+  conversation), `controls="off"` (the phone alone).
+- From script: `el.dark`, `el.questionnaire`, `el.reword()`, `el.restart()`, and `el.view` is the
+  `<gradient-conversation>` inside.
+- The phone is `min(874px, 100dvh − 48px)` tall; give the section room for that.
+
 ## The whole prototype (start screen → questions → typed chat)
 
 ```html
@@ -15,7 +36,8 @@ Base: `https://alexandru-pavelescu.github.io/GradientKit/web/`
 
 - **Give the frame the design's aspect ratio, 402 / 874.** The prototype scales to fit; any other
   shape letterboxes it on the ground colour (`#f2f2f9`, dark `#17171c`).
-- `?theme=dark` for the dark treatment.
+- `?theme=dark` for the dark treatment; `?seed=7` fixes the (otherwise random) words;
+  `?questionnaire=off` skips the questions.
 - It is interactive: it takes clicks and keyboard input, so do not put `pointer-events: none` on it.
 - The agent in the chat is a five-line script, not a model.
 
@@ -48,4 +70,4 @@ See `../dist/README.md` for its attributes and the no-WebGL fallback.
 
 `dist/gradient-kit.js` is everything as one plain script (102 KB): it defines
 `<gradient-conversation>` and puts the classes on `globalThis.GradientKit`. The page then has to
-supply the conversation itself — `../demo/sequence.js` is the sample the iframe uses.
+supply the conversation itself — `../demo/wording.js` draws the sample the iframe uses.

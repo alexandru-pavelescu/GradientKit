@@ -132,6 +132,10 @@ npm run demo      # then open http://localhost:4173/demo/
 Demo switches: `?t=12` pins the shader clock (two screenshots differ otherwise), `?dark`,
 `?step=2`, `?stats`.
 
+`demo/` is one element, `<gradientkit-demo>` (`demo/section.js`), whose words are drawn at random
+on every load from `demo/wording.js`. It is hosted from this repo by GitHub Pages, so another
+site can carry it as a section, or frame `embed/prototype.html`: see `embed/README.md`.
+
 ## What is different from the Metal port, and why
 
 - **GL's y runs upward and its clip z is [−1, 1].** The blur ramp reads its height from the high

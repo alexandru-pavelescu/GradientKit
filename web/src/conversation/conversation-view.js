@@ -464,7 +464,7 @@ export class ConversationView extends Base {
     this.#subtitle.classList.toggle("greeting", started);
     springs.titleY.set(started ? 429 : 526, now, animated);
     springs.subtitleY.set(started ? 479 : 586, now, animated);
-    springs.heading.set(heading && step === 0 ? 1 : 0, now, animated);
+    springs.heading.set(heading && step === 0 && !chat ? 1 : 0, now, animated);
 
     // The buttons leave through the bottom edge, fading ahead of their travel; the question comes
     // in **only once they have gone** — they occupy overlapping bands, and crossing in flight

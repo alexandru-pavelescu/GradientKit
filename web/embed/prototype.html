@@ -16,13 +16,15 @@
 // that aspect ratio; what is left over shows the ground colour.
 //
 //   ?theme=dark     the dark treatment
+//   ?seed=<n>       the same words every time (random otherwise)
+//   ?questionnaire=off   straight from the start screen into the typed conversation
 //   ?t=<seconds>    pin the shader clock, so two screenshots match
 //
 // Messages in  (from the parent):  { type: "gk:restart" }   { type: "gk:theme", theme: "light" | "dark" }
 //                                  { type: "gk:hello" }      — answered with gk:ready once drawing
 // Messages out (to the parent):    { type: "gk:ready" }     { type: "gk:state", started, step, chatting }
 import { GradientPalette, MovingGradientView } from "../src/index.js";
-import { conversation, opening, resetAgent } from "../demo/sequence.js";
+import { draw, seeded, fitHeights } from "../demo/wording.js";
 
 const query = new URLSearchParams(location.search);
 if (query.has("t")) MovingGradientView.pinnedTime = parseFloat(query.get("t"));
@@ -30,8 +32,13 @@ if (query.has("t")) MovingGradientView.pinnedTime = parseFloat(query.get("t"));
 const view = document.getElementById("conversation");
 const theme = name => { view.palette = name === "dark" ? GradientPalette.dark : GradientPalette.light; };
 theme(query.get("theme"));
+// The words are drawn afresh on every load; ?seed=<n> keeps them the same.
+const words = draw(query.has("seed") ? seeded(Number(query.get("seed"))) : Math.random);
+const conversation = query.get("questionnaire") === "off" ? words.chatOnly : words.conversation;
+const resetAgent = () => words.reset();
+fitHeights(conversation.questions);
 view.conversation = conversation;
-view.opening = opening;
+view.opening = words.opening;
 
 const tell = () => parent.postMessage({ type: "gk:state", started: view.started, step: view.step,
                                         chatting: view.started && conversation.isSignOff(view.step) }, "*");
