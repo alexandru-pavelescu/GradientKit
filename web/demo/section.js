@@ -18,7 +18,12 @@ const REPO = "https://github.com/alexandru-pavelescu/GradientKit";
 const STYLE = `
 :host { display: block; font: 14px/1.45 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
         color: inherit; container-type: inline-size; }
-main { display: flex; align-items: center; justify-content: center; gap: 40px; }
+/* **The phone is centred in the section, and the panel hangs off its right** — three columns, the
+   outer two equal, so the panel does not pull the phone off centre. Where there is not room for
+   that the left column gives way first, and the pair simply sits as far left as it must. */
+main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(330px, 1fr); align-items: center; }
+.phone { grid-column: 2; }
+aside { grid-column: 3; margin-left: 40px; }
 /* The phone: the design's own aspect, as tall as the window allows. */
 .phone { height: min(874px, 100dvh - 48px); aspect-ratio: 402 / 874; flex: none;
          border-radius: 44px; overflow: hidden; box-shadow: 0 30px 80px rgb(0 0 0 / .28); }
@@ -38,11 +43,13 @@ button .state { opacity: .6; }
 a { color: inherit; text-underline-offset: 3px; white-space: nowrap; }
 /* Narrow: the panel goes under the phone, and the phone takes the width. */
 @container (max-width: 720px) {
-  main { flex-direction: column; gap: 24px; }
-  .phone { height: auto; width: min(100%, 402px); }
-  aside { width: min(100%, 402px); }
+  main { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 24px; }
+  .phone { grid-column: 1; height: auto; width: min(100%, 402px); }
+  aside { grid-column: 1; margin-left: 0; width: min(100%, 402px); }
 }
 :host([controls="off"]) aside { display: none; }
+:host([controls="off"]) main { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+:host([controls="off"]) .phone { grid-column: 1; }
 `;
 
 export class GradientKitDemo extends HTMLElement {

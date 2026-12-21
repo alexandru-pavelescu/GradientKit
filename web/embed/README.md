@@ -13,7 +13,8 @@ No iframe: one module and one element. The module brings the kit with it.
 <gradientkit-demo></gradientkit-demo>
 ```
 
-- It is a block that fills the width it is given: the phone with a panel beside it (state,
+- It is a block that fills the width it is given: the phone centred in it, with a panel hanging
+  off its right (state,
   questionnaire show/hide, light/dark, "Restart, reset" — back to the start screen with a new topic — and the repo link). Under 720px of
   its own width the panel goes below the phone.
 - It takes its text colour from the page and has no background, so it sits on light or dark.
