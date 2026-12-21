@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GradientKit — orb</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ground, #f2f2f9); }
+  /* The start screen's own 402 × 874 frame, moved and scaled so the orb sits in the window. */
+  #stage { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0; }
+  moving-gradient { position: absolute; pointer-events: none; }
+</style>
+<div id="stage"></div>
+<script type="module">
+// The orb from the start screen, alone, for a thumbnail: the background wash and the front circle,
+// cropped to a square around the circle and scaled to whatever box this page is given.
+//
+//   ?theme=dark   the dark treatment        ?crop=<n>   the side of the square, in design units
+//   ?t=<seconds>  pin the shader clock, so two screenshots match
+//
+// Posts { type: "gk:ready" } to the parent once it is drawing, so a still can stay up until then.
+import { MovingGradientLayer, MovingGradientView, GradientPalette } from "../src/moving-gradient/index.js";
+
+const query = new URLSearchParams(location.search);
+if (query.has("t")) MovingGradientView.pinnedTime = parseFloat(query.get("t"));
+const palette = query.get("theme") === "dark" ? GradientPalette.dark : GradientPalette.light;
+const crop = parseFloat(query.get("crop")) || 350;
+// The circle is 230 at (86, 314); its lower half dissolves downward, so the picture's middle sits
+// a little under the circle's own.
+const centre = { x: 201, y: 440 };
+const design = { width: 402, height: 874 };
+const stage = document.getElementById("stage");
+document.documentElement.style.setProperty("--ground", palette.ground);
+
+const views = [palette.backgroundLayer, MovingGradientLayer.front].map(layer => {
+  const view = document.createElement("moving-gradient");
+  const visible = layer.visibleRect(design);
+  view.layer = layer;
+  view.visible = visible;
+  view.style.left = `${layer.origin.x + visible.x}px`;
+  view.style.top = `${layer.origin.y + visible.y}px`;
+  view.style.opacity = layer.opacity;
+  stage.append(view);
+  return view;
+});
+
+function fit() {
+  const scale = Math.max(innerWidth, innerHeight) / crop;
+  stage.style.transform =
+    `translate(${innerWidth / 2 - centre.x * scale}px, ${innerHeight / 2 - centre.y * scale}px) scale(${scale})`;
+  for (const view of views) view.designScale = scale;
+}
+addEventListener("resize", fit);
+fit();
+// Said once when drawing starts, and again to anyone who asks ({ type: "gk:hello" }) — a page that
+// starts listening only after this one has loaded would otherwise never hear it.
+let ready = false;
+const announce = () => parent.postMessage({ type: "gk:ready" }, "*");
+requestAnimationFrame(() => requestAnimationFrame(() => { ready = true; announce(); }));
+addEventListener("message", event => { if (event.data?.type === "gk:hello" && ready) announce(); });
+</script>
+</html>

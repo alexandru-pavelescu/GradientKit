@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>GradientKit — prototype</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: transparent; }
+  /* The questions at 18px rather than the design's 22; the sample's heights follow. */
+  gradient-conversation { --gk-ask-size: 18px; --gk-ask-line: 23px; }
+</style>
+<gradient-conversation id="conversation"></gradient-conversation>
+<script type="module">
+// The whole prototype — start screen, questions, chat — filling whatever box this page is given,
+// for an <iframe> in a case study. The design is 402 × 874 and is scaled to fit, so give the frame
+// that aspect ratio; what is left over shows the ground colour.
+//
+//   ?theme=dark     the dark treatment
+//   ?t=<seconds>    pin the shader clock, so two screenshots match
+//
+// Messages in  (from the parent):  { type: "gk:restart" }   { type: "gk:theme", theme: "light" | "dark" }
+//                                  { type: "gk:hello" }      — answered with gk:ready once drawing
+// Messages out (to the parent):    { type: "gk:ready" }     { type: "gk:state", started, step, chatting }
+import { GradientPalette, MovingGradientView } from "../src/index.js";
+import { conversation, opening, resetAgent } from "../demo/sequence.js";
+
+const query = new URLSearchParams(location.search);
+if (query.has("t")) MovingGradientView.pinnedTime = parseFloat(query.get("t"));
+
+const view = document.getElementById("conversation");
+const theme = name => { view.palette = name === "dark" ? GradientPalette.dark : GradientPalette.light; };
+theme(query.get("theme"));
+view.conversation = conversation;
+view.opening = opening;
+
+const tell = () => parent.postMessage({ type: "gk:state", started: view.started, step: view.step,
+                                        chatting: view.started && conversation.isSignOff(view.step) }, "*");
+// Nothing here signs anyone in: every start button simply begins.
+view.onOpening = () => { view.begin(); tell(); };
+view.onFinish = () => { resetAgent(); view.restart(); };
+view.addEventListener("change", tell);
+
+let ready = false;
+const announce = () => parent.postMessage({ type: "gk:ready" }, "*");
+requestAnimationFrame(() => requestAnimationFrame(() => { ready = true; announce(); }));
+addEventListener("message", event => {
+  const data = event.data;
+  if (data?.type === "gk:hello" && ready) announce();
+  if (data?.type === "gk:restart") { resetAgent(); view.restart(); tell(); }
+  if (data?.type === "gk:theme") theme(data.theme);
+});
+</script>
+</html>

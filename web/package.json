@@ -1,0 +1,17 @@
+{
+  "name": "gradientkit",
+  "version": "0.1.0",
+  "description": "Figma's Moving gradient shader in WebGL2, and the conversational onboarding flow built on it. No dependencies, no build step.",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./types/index.d.ts", "default": "./src/index.js" },
+    "./moving-gradient": { "types": "./types/moving-gradient.d.ts", "default": "./src/moving-gradient/index.js" },
+    "./conversation": { "types": "./types/conversation.d.ts", "default": "./src/conversation/index.js" }
+  },
+  "types": "./types/index.d.ts",
+  "files": ["src", "types"],
+  "scripts": {
+    "test": "node --test",
+    "demo": "python3 -m http.server 4173"
+  }
+}

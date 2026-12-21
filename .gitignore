@@ -7,3 +7,6 @@ DerivedData/
 *.xcworkspace/
 
 .DS_Store
+
+# Hand-off archives — rebuilt from web/dist on demand.
+web/dist/*.zip

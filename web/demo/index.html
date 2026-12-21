@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GradientKit — conversation</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: #1d1d21; color: #c9c9d1; display: grid; place-items: center;
+         font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  main { display: flex; align-items: center; gap: 40px; }
+  /* The phone: the design's own aspect, as tall as the window allows. */
+  .phone { height: min(874px, 100dvh - 48px); aspect-ratio: 402 / 874;
+           border-radius: 44px; overflow: hidden; box-shadow: 0 30px 80px rgb(0 0 0 / .45); }
+  aside { width: 220px; display: grid; gap: 14px; }
+  /* The questions at 18px rather than the design's 22; their heights below follow. */
+  gradient-conversation { --gk-ask-size: 18px; --gk-ask-line: 23px; }
+  flicker-text { font: 600 20px/1.2 ui-monospace, "SF Mono", Menlo, monospace; color: #fff; text-align: start; }
+  aside button { font: inherit; color: inherit; background: #2c2c33; border: 0; border-radius: 10px;
+                 padding: 9px 12px; text-align: left; cursor: pointer; }
+  aside button:hover { background: #383840; }
+  pre { margin: 0; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #8c8c96; white-space: pre-wrap; }
+  /* On a phone the conversation is the page. */
+  @media (max-width: 720px) {
+    aside { display: none; }
+    .phone { width: 100vw; height: 100dvh; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  }
+</style>
+
+<main>
+  <div class="phone"><gradient-conversation id="conversation"></gradient-conversation></div>
+  <aside>
+    <flicker-text id="caption" text="Start screen"></flicker-text>
+    <button id="appearance" type="button">Switch to dark</button>
+    <button id="restart" type="button">Start again</button>
+    <pre id="log">Nothing answered yet.</pre>
+  </aside>
+</main>
+
+<script type="module">
+import { GradientPalette, MovingGradientView, GradientFrameStats } from "../src/index.js";
+import { conversation, opening, resetAgent } from "./sequence.js";
+
+// ?t=<seconds> pins the shader clock — the field animates, so two screenshots differ even with
+// every parameter identical. ?dark starts in the dark treatment; ?stats logs time per layer;
+// ?step=<n> opens part-way through, past the start screen.
+const query = new URLSearchParams(location.search);
+if (query.has("t")) MovingGradientView.pinnedTime = parseFloat(query.get("t"));
+if (query.has("stats")) GradientFrameStats.isEnabled = true;
+
+const view = document.getElementById("conversation");
+const caption = document.getElementById("caption");
+const log = document.getElementById("log");
+const appearance = document.getElementById("appearance");
+const events = [];
+const note = line => { events.push(line); log.textContent = events.slice(-8).join("\n"); };
+
+let dark = query.has("dark");
+const applyAppearance = () => {
+  view.palette = dark ? GradientPalette.dark : GradientPalette.light;
+  appearance.textContent = dark ? "Switch to light" : "Switch to dark";
+};
+
+const describe = step => !view.started ? "Start screen" : conversation.isSignOff(step)
+  ? "Conversation" : `Question ${step + 1} of ${conversation.questions.length}`;
+
+view.conversation = conversation;
+view.opening = opening;
+applyAppearance();
+view.onOpening = action => { note(`opening ${action}`); view.begin(); caption.text = describe(view.step); };
+if (query.has("step")) {
+  view.started = true;
+  // Open part-way through, as if the earlier questions had been answered.
+  const step = Math.min(parseInt(query.get("step"), 10) || 0, conversation.stepCount - 1);
+  view.answers = conversation.questions.slice(0, step).map(q => ({ id: q.id, text: "Answer" }));
+  view.step = step;
+  caption.text = describe(step);
+}
+
+// The host decides what an action means; here it only writes it down.
+view.onAction = action => note(`action  ${action}`);
+view.onFieldCommit = (question, text) => note(`field   ${question.id} = ${text}`);
+view.onFinish = () => { note("finish"); view.restart(); };
+view.onMessage = line => note(`${line.role.padEnd(7)} ${line.text}`);
+view.addEventListener("change", event => {
+  const { step, answers } = event.detail;
+  caption.text = describe(step);
+  if (answers.length) note(`answer  ${answers.at(-1).id} → ${answers.at(-1).text}`);
+});
+
+appearance.addEventListener("click", () => { dark = !dark; applyAppearance(); });
+document.getElementById("restart").addEventListener("click", () => { resetAgent(); view.restart(); });
+</script>
+</html>

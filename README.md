@@ -11,7 +11,9 @@ the shader in favour of a lighter animation, so this is now the only home for it
 | | |
 | --- | --- |
 | `Sources/MovingGradient/` | the shader and its Metal pipeline — **iOS only** |
-| `build/moving-gradient.js` | a standalone WebGL2 port, no dependencies, no build step |
+| `Sources/Conversation/` | the conversation engine and its screen |
+| `web/` | **the same two libraries for the web** — ES modules and custom elements; see `web/README.md` |
+| `build/moving-gradient.js` | the earlier single-file WebGL2 port, kept for the tuning lab |
 | `build/shader-lab.html` | the tuning rig: a slider for every parameter |
 | `build/moving-gradient-demo.html` | the splash composed with the web port |
 | `build/SPEC.md` | the numbers and the traps, written for reuse |
@@ -65,6 +67,8 @@ error and is not one.
   model calls injected as actions.
 - **Never run since the move.** `Demo/` is empty — there is no app in this repo that puts the
   shader or the conversation on a screen, so nothing here has been seen working outside Playdit.
+- **The web package has been run**, unlike the Swift one: `web/demo/` puts the conversation on
+  screen, checked end to end in desktop Chrome on 2026-12-20. No phone and no other browser yet.
 - **No tag yet**, so the `from: "0.1.0"` line above does not resolve.
 - Still in Playdit and not copied here: the onboarding design files (`build/design/onboarding/`),
   the two shader reference images and `docs/ONBOARDING.md`.
